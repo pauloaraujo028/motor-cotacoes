@@ -1,127 +1,218 @@
-# Vértice Proteção Veicular — Motor de Cotações
+# Desafio Técnico Full Stack Pancore
 
-Aplicação full stack para gestão comercial e cálculo de cotações de proteção veicular. O sistema usa os dados oficiais de `dados.json` como importação inicial; em execução, as novas cotações carregam as configurações do Supabase. O motor TypeScript é independente da interface e as regras de negócio estão documentadas em `playbook.md`.
+## Vértice Proteção Veicular — Motor de Cotações
 
-> **[📘 Abrir o Manual de Utilização](docs/MANUAL.md)** — instruções para vendedores e administradores, exemplo oficial P01 e capturas reais da aplicação.
+**Aplicação publicada:** [https://vertice-cotacoes.vercel.app/](https://vertice-cotacoes.vercel.app/)
 
-## Stack
+**Manual de utilização:** [docs/MANUAL.md](docs/MANUAL.md)
 
-- Next.js 16 App Router e React 19
-- TypeScript
-- Supabase PostgreSQL, Auth e Row Level Security
-- Tailwind CSS 4 e componentes no estilo shadcn/ui
-- Zod para validação de entradas e estruturas
+Aplicação full stack para gestão comercial e cálculo de cotações de proteção veicular. Os dados oficiais em `dados.json` são usados na importação inicial e nos testes; em produção, novas cotações usam as configurações do Supabase. O motor TypeScript é independente da interface e segue as regras documentadas em `playbook.md`.
+
+## Principais funcionalidades
+
+- Dashboard comercial com indicadores e negociações recentes.
+- Cadastro de clientes e veículos.
+- Motor de cotações com regras comerciais e cálculo monetário em centavos.
+- Comparação dos planos disponíveis, seus preços e serviços.
+- Seleção de adicionais, aplicação de cupons e negociação de adesão.
+- Histórico de cotações com snapshots imutáveis.
+- Propostas públicas por link, com validade e revogação.
+- Funil comercial com etapas e histórico de eventos.
+- Configurações administrativas de regionais, bases, serviços, adicionais, planos e tabelas de preços.
+- Gerenciamento de usuários e permissões por perfil.
+
+## Stack e versões verificadas
+
+- Next.js **16.5.2** com App Router.
+- React e React DOM **19.3.1**.
+- TypeScript.
+- Supabase PostgreSQL, Auth e Row Level Security (RLS).
+- Tailwind CSS **4.3.3** e componentes no estilo shadcn/ui.
+- Supabase CLI **3.7.0**, executado via `npx`.
+- Node.js **26.15.0** e npm **11.21.3** no ambiente de validação. O Next.js instalado requer Node.js `>=20.9.0`.
+- Zod para validação de entradas e estruturas.
 
 ## Arquitetura
 
-- `src/lib/quote-engine/`: dataset tipado, identificação do veículo, seleção de tabela e cálculos em centavos inteiros.
-- `src/lib/supabase/quote-dataset.server.ts`: adaptador server-side paginado que reconstrói e valida `QuoteDataset`.
-- `src/app/actions/`: Server Actions para autenticação, fluxo comercial, propostas e configurações administrativas. A autorização é repetida no servidor e o banco aplica RLS.
-- `supabase/migrations/`: onze migrations aplicadas no projeto dedicado de desenvolvimento; criam catálogos, CRM, snapshots, propostas, políticas e funções.
-- `scripts/` e `tests/`: importação idempotente, verificações de integração e testes do motor.
+- `src/lib/quote-engine/`: dataset tipado, identificação de veículos, seleção de tabela e cálculos em centavos inteiros.
+- `src/lib/supabase/quote-dataset.server.ts`: adaptador server-side paginado que reconstrói e valida o `QuoteDataset`.
+- `src/app/actions/`: Server Actions para autenticação, fluxo comercial, propostas e configurações administrativas. A autorização é verificada no servidor e o banco aplica RLS.
+- `supabase/migrations/`: onze migrations do schema, catálogos, CRM, snapshots, propostas, políticas e funções.
+- `scripts/` e `tests/`: importação, testes unitários e verificações de integração.
 
-Cada cotação preserva a entrada, resultado, versão do motor e os dados usados em snapshot JSONB imutável, além de projeções relacionais. Propostas públicas são derivadas desse snapshot; o banco guarda somente o hash do token e a leitura anônima passa pela função SQL validada por token, validade e revogação.
+Cada cotação guarda entrada, resultado, versão do motor e os dados usados em um snapshot JSONB imutável, além de projeções relacionais. Propostas públicas são derivadas desse snapshot. O banco armazena somente o hash do token; o acesso anônimo passa por uma função que valida token, validade e revogação.
 
-## Requisitos
+## Requisitos e instalação local
 
-Use uma versão de Node.js suportada pelo Next.js 16.5.2 e npm. O banco Supabase deve ter as migrations aplicadas e os catálogos importados antes do uso comercial.
+É necessário Node.js `>=20.9.0`, npm, Git e acesso a um projeto Supabase configurado com as migrations aplicadas e os catálogos importados.
 
-## Instalação local
+Clone o repositório e instale as dependências:
 
 ```bash
-npm install
+git clone https://github.com/pauloaraujo028/motor-cotacoes.git
+cd motor-cotacoes
+npm ci
+```
+
+Copie o arquivo de exemplo para `.env.local`.
+
+**Windows PowerShell:**
+
+```powershell
 Copy-Item .env.example .env.local
+```
+
+**Linux ou macOS:**
+
+```bash
+cp .env.example .env.local
+```
+
+Antes de iniciar, preencha `.env.local` com as variáveis do seu projeto Supabase. A aplicação web usa `NEXT_PUBLIC_SUPABASE_URL` e `NEXT_PUBLIC_SUPABASE_ANON_KEY`. Operações server-side e alguns scripts também usam `SUPABASE_SERVICE_ROLE_KEY`; essa chave deve permanecer exclusivamente no servidor e nunca pode ter prefixo `NEXT_PUBLIC_`. `SUPABASE_URL` pode ser usado pelos scripts de importação.
+
+`.env.local` é ignorado pelo Git. Não inclua senhas, tokens ou chaves em commits. Os nomes das variáveis estão em `.env.example`, com valores fictícios.
+
+Com o ambiente configurado, inicie a aplicação:
+
+```bash
 npm run dev
 ```
 
-Edite `.env.local` com as credenciais do seu projeto Supabase. `.env.local` é ignorado pelo Git. A chave `SUPABASE_SERVICE_ROLE_KEY` só pode existir no ambiente do servidor e scripts locais; nunca use o prefixo `NEXT_PUBLIC_` nela. Não inclua senhas de teste no repositório.
+Abra [http://localhost:3000](http://localhost:3000).
 
-As variáveis esperadas estão listadas em `.env.example`. A aplicação web precisa de `NEXT_PUBLIC_SUPABASE_URL` e `NEXT_PUBLIC_SUPABASE_ANON_KEY`; as rotinas server-side que persistem cotações, publicam propostas ou importam configuração também precisam da `SUPABASE_SERVICE_ROLE_KEY`. `SUPABASE_URL` é uma alternativa para scripts de importação.
+## Supabase, migrations e importação
 
-## Supabase e migrations
-
-Vincule localmente o CLI ao projeto apropriado:
+O Supabase CLI usado no projeto é 3.7.0 e pode ser executado sem instalação global:
 
 ```bash
+npx supabase@3.7.0 --version
 npx supabase@3.7.0 link --project-ref <project-ref>
 npx supabase@3.7.0 migration list --remote
 npx supabase@3.7.0 db push --dry-run --remote
 ```
 
-Depois de revisar o dry-run, aplique migrations somente ao projeto autorizado:
+Depois de revisar o projeto e o dry-run, aplique migrations somente no ambiente autorizado:
 
 ```bash
 npx supabase@3.7.0 db push --remote --yes
 npx supabase@3.7.0 migration list --remote
 ```
 
-`--yes` confirma uma alteração remota; confira sempre o nome e a referência do projeto antes de usá-lo. Não edite migrations já aplicadas: crie uma migration corretiva nova.
-
-## Importação oficial
-
-Configure no `.env.local` uma chave de serviço e o URL do projeto. Valide sem gravar:
+Não altere migrations já aplicadas; correções devem ser feitas em uma nova migration. A importação oficial também oferece validação sem gravar dados:
 
 ```bash
 npm run data:import -- --dry-run
 ```
 
-Para executar a importação inicial/reconciliação idempotente, confirme o alvo e rode:
+Para importar no projeto autorizado, confirme a referência antes de executar:
 
 ```bash
 npm run data:import -- --apply --confirm-project-ref=<project-ref>
 ```
 
-O importador valida o JSON com Zod, respeita FKs e lotes, detecta divergências e não remove configurações. Revise o relatório antes de executar novamente em ambientes com alterações administrativas.
+O importador valida `dados.json` com Zod, respeita dependências e FKs, usa lotes, é idempotente e detecta divergências. Não apaga dados existentes nem sobrescreve silenciosamente configurações administrativas; confira o relatório antes de repetir a importação em bases com alterações próprias.
 
 ## Autenticação e perfis
 
-Não há cadastro público de administradores. Um administrador cria ou provisiona vendedores por ação protegida; papéis são geridos no painel. Para contas de teste, preencha as variáveis `AUTH_TEST_ADMIN_*` e `AUTH_TEST_SELLER_*` localmente, execute primeiro `npm run auth:provision-test-users -- --dry-run` e siga o comando com `--apply --confirm-project-ref=...` apenas no projeto dedicado. Os valores de demonstração nunca devem ser commitados.
+Não há cadastro público. As contas são provisionadas ou criadas por um administrador. Vendedores trabalham apenas com os registros de seu escopo; administradores gerenciam a operação, os catálogos e os usuários.
+
+As credenciais de avaliação serão disponibilizadas separadamente aos avaliadores e não estão neste repositório. Para provisionar usuários de teste no projeto dedicado, configure localmente `AUTH_TEST_ADMIN_*` e `AUTH_TEST_SELLER_*` e execute primeiro o dry-run:
+
+```bash
+npm run auth:provision-test-users -- --dry-run
+```
+
+O modo `--apply` cria ou atualiza usuários no Supabase e deve ser usado somente no projeto de teste autorizado.
 
 ## Rotas
 
-- `/login`: autenticação Supabase.
-- `/dashboard`: visão da operação, sob o escopo de RLS.
-- `/negotiations`, `/negotiations/new`, `/negotiations/[id]`: clientes, veículos, negociação, cálculo, snapshots e propostas.
+- `/login`: login Supabase, sem cadastro público.
+- `/dashboard`: indicadores e negociações no escopo permitido.
+- `/negotiations`, `/negotiations/new`, `/negotiations/[id]`: pesquisa e cadastro de clientes, veículos e negociações; cálculo, snapshots e propostas.
 - `/funnel`: etapas e eventos comerciais.
-- `/admin/users`: gerenciamento de usuários, somente admin.
-- `/admin/config` e `/admin/config/[section]`: regionais, bases, serviços, adicionais, planos e preços, somente admin.
-- `/propostas/[token]`: documento público responsivo e imprimível, sem login. Expira após sete dias e pode ser revogado.
+- `/admin/users`: gerenciamento de usuários, somente administrador.
+- `/admin/config` e `/admin/config/[section]`: regionais, bases, serviços, adicionais, planos e preços, somente administrador.
+- `/propostas/[token]`: proposta pública responsiva e imprimível, sem login; expira após sete dias e pode ser revogada.
 
-Administrações de preços são versionadas: configurações associadas a cotações não podem ser alteradas. Crie outra tabela com uma nova vigência para preços futuros. Cotações e snapshots antigos preservam o estado original.
+As configurações de preço são versionadas. Tabelas usadas por cotações são históricas e não devem ser editadas; cadastre outra tabela/vigência para novas condições. Snapshots antigos permanecem inalterados.
 
-## Testes e qualidade
+## Testes e resultados
+
+Os resultados abaixo correspondem às validações executadas durante o desenvolvimento e à repetição dos testes unitários, da integração com o Supabase e de RLS nesta revisão do README.
+
+| Validação | Resultado registrado |
+|---|---|
+| Casos oficiais P01–P10 | **10/10 aprovados**, com valores esperados originados de `dados.json`. |
+| Testes unitários (`npm test`) | **26 aprovados**, nenhum reprovado. |
+| Integração motor/Supabase (`npm run test:quote-engine:supabase`) | **13 aprovados**, incluindo reconstrução do dataset e P01–P10 ao centavo. Reexecutado nesta revisão. |
+| Autenticação e RLS (`npm run test:auth:rls`) | Login, papéis, bloqueio anônimo e proteção contra promoção de papel aprovados. Na repetição desta revisão, a checagem de isolamento entre proprietários foi ignorada por não haver registro de outro proprietário no banco; o ciclo de usuário inativo não foi executado. |
+| Fluxo comercial E2E | Aprovado na validação da etapa comercial, incluindo cliente, veículo, negociação, P01, P06, numeração e etapas comerciais. O modo de gravação deixa registros de demonstração permanentes. |
+| Imutabilidade de snapshots | A tentativa de alteração foi rejeitada e uma nova cotação preservou o snapshot anterior, conforme o fluxo comercial validado. |
+| Propostas públicas | Validadas por token, leitura anônima, revogação e expiração no fluxo de integração; a verificação SQL de expiração usa `ROLLBACK`. |
+| TypeScript, lint e build | Aprovados na validação final do desenvolvimento. |
+| Runtime e navegação | Rotas protegidas verificadas por HTTP e navegação por links no Chrome headless, sem erros `Blocking RouteServer`, `InstantServer` ou `Date.now()`. |
+
+## Executar testes
+
+### Testes sem gravação no Supabase
+
+Os comandos comuns validam cálculos, tipos, lint e build localmente:
 
 ```bash
 npm test
-npm run test:quote-engine:supabase
-npm run test:auth:rls
-npm run test:commercial:supabase -- --dry-run
-npm run test:commercial:supabase -- --apply
-npm run test:commercial:final
-npm run test:proposal:anon
-npm run test:next:runtime
-npm run test:next:navigation
 npx tsc --noEmit
 npm run lint
 npm run build
-git diff --check
 ```
 
-Os testes Supabase exigem `.env.local`. O script comercial `--apply` cria registros marcados como demonstração e preserva snapshots. O teste final também cria uma tabela de preço de demonstração com vigência futura e uma cotação imutável; execute somente no projeto de desenvolvimento autorizado. O teste de expiração usa uma transação SQL com `ROLLBACK`.
+Os testes a seguir consultam o Supabase, mas não gravam registros na execução padrão:
+
+```bash
+npm run test:quote-engine:supabase
+npm run test:auth:rls
+npm run test:proposal:anon
+npm run test:next:runtime
+npm run test:next:navigation
+```
+
+Esses testes de integração exigem `.env.local` e contas de teste conforme aplicável. `test:auth:rls` também aceita `--with-inactive-cycle`, que desativa temporariamente o vendedor de teste e tenta reativá-lo ao final; use apenas no projeto dedicado e confira o status da conta após o teste.
+
+### Testes que gravam no Supabase
+
+O modo dry-run do fluxo comercial não cria registros:
+
+```bash
+npm run test:commercial:supabase -- --dry-run
+```
+
+O modo `--apply` cria clientes, veículos, negociações, cotações, snapshots, eventos e propostas identificados como `DEMONSTRAÇÃO PANCORE`. Esses registros comerciais permanecem no banco depois do teste.
+
+```bash
+npm run test:commercial:supabase -- --apply
+```
+
+O teste final de versionamento administrativo (`npm run test:commercial:final`) também grava registros de demonstração, inclusive uma tabela de preços com vigência futura, faixas e uma cotação. Execute esses comandos apenas no projeto Supabase dedicado ao teste; não use `--apply` ou o teste final em produção. O script de importação com `--apply` também grava dados, mas não remove linhas existentes.
 
 ## Deploy na Vercel
 
-1. Crie um projeto Vercel conectado ao repositório e mantenha o diretório raiz do Next.js.
-2. Configure `NEXT_PUBLIC_SUPABASE_URL` e `NEXT_PUBLIC_SUPABASE_ANON_KEY` nos ambientes desejados. Configure `SUPABASE_SERVICE_ROLE_KEY` como variável server-side protegida, sem prefixo público. Não configure senhas de teste no deploy público.
-3. No Supabase Auth, ajuste a URL do site e os redirect URLs para os domínios de preview e produção usados pelo projeto. Desative cadastro público se a política de acesso exigir usuários provisionados.
-4. Aplique e confira migrations no projeto correto antes do deploy. A importação inicial deve ser validada em dry-run e executada apenas no banco designado.
-5. Rode o build e a validação no ambiente preview; depois revise RLS, login, proposta pública e cookies nos domínios finais.
-6. Faça o deploy pelo fluxo do time. Nenhum deploy é executado por este repositório automaticamente por estes comandos.
+O projeto publicado está em [vertice-cotacoes.vercel.app](https://vertice-cotacoes.vercel.app/) e o repositório de origem está no GitHub: [pauloaraujo028/motor-cotacoes](https://github.com/pauloaraujo028/motor-cotacoes).
+
+O projeto Vercel é integrado ao repositório GitHub. Commits enviados à branch de produção disparam uma implantação; pull requests e branches de trabalho podem gerar deployments de preview, conforme as configurações do projeto.
+
+1. No painel da Vercel, importe o repositório GitHub `pauloaraujo028/motor-cotacoes` ou abra o projeto já conectado. Mantenha a raiz do projeto e a configuração padrão de Next.js.
+2. Em **Settings → Environment Variables**, configure `NEXT_PUBLIC_SUPABASE_URL` e `NEXT_PUBLIC_SUPABASE_ANON_KEY`. Configure `SUPABASE_SERVICE_ROLE_KEY` como variável server-only protegida, sem prefixo público. Não cadastre `AUTH_TEST_*` em Production.
+3. No Supabase Auth, defina a URL canônica da aplicação e os redirect URLs para os domínios Vercel usados em produção e nos previews autorizados.
+4. Confirme previamente as migrations e os catálogos no projeto Supabase correspondente. Migrations e importação não devem ser executadas como parte do build Vercel.
+5. Revise o Preview, incluindo login, permissões de administrador/vendedor, cotação e proposta pública em desktop e celular. Depois, publique pela integração GitHub/Vercel.
+
+A chave de serviço nunca deve ser exposta no bundle do navegador. Credenciais de avaliação devem ser entregues separadamente e não configuradas em um deployment público.
 
 ## Decisões e limitações
 
-- Valores monetários ficam em centavos inteiros; o motor e o dataset oficial não são duplicados em páginas.
-- Não há integração externa com a API FIPE. Marca, modelo, versão, ano e valor são informados pelo vendedor e confrontados com a lista importada quando aplicável.
-- A UI administrativa grava configurações reais e preserva tabelas usadas; a tela de preços opera por nova versão, faixa e valores em centavos.
-- O teste automatizado cobre cálculo, RLS, persistência, proposta, versionamento e leitura pública. A expiração é testada em SQL transacional; testes visuais de navegador dependem de execução manual nos breakpoints suportados.
-- Os registros fictícios do teste comercial são marcados `DEMONSTRAÇÃO PANCORE`; não são clientes reais.
+- Valores monetários são calculados e armazenados em centavos inteiros, sem aritmética monetária de ponto flutuante.
+- O motor é independente da interface e o dataset oficial não é duplicado nas páginas.
+- Não há integração externa com a API FIPE. Marca, modelo, versão, ano e valor são informados pelo vendedor e confrontados com a lista importada quando aplicável; o código FIPE é opcional.
+- Tabelas de preço são versionadas. A configuração usada em cotações é histórica e novas condições devem usar outra tabela/vigência.
+- **Renderização:** `cacheComponents` foi desabilitado. A aplicação é predominantemente dinâmica e, com a opção ativada, a navegação das rotas autenticadas encontrou `InstantServer` ao aguardar dados não cacheados da sessão. Com a opção desabilitada, rotas privadas e propostas são renderizadas sob demanda; os dados de sessão e consultas privadas não são compartilhados em cache entre usuários. `partialPrefetching` também foi removido porque depende de `cacheComponents`.
+- **Inteligência artificial:** o Codex auxiliou na implementação, revisão técnica, testes, correções e documentação. Sua participação está registrada nos trailers `Co-authored-by` dos commits.
+- As capturas do manual representam dados fictícios de demonstração. Contas de avaliação são disponibilizadas separadamente.
