@@ -2,6 +2,8 @@
 
 Aplicação full stack para gestão comercial e cálculo de cotações de proteção veicular. O sistema usa os dados oficiais de `dados.json` como importação inicial; em execução, as novas cotações carregam as configurações do Supabase. O motor TypeScript é independente da interface e as regras de negócio estão documentadas em `playbook.md`.
 
+> **[📘 Abrir o Manual de Utilização](docs/MANUAL.md)** — instruções para vendedores e administradores, exemplo oficial P01 e capturas reais da aplicação.
+
 ## Stack
 
 - Next.js 16 App Router e React 19
