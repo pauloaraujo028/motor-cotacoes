@@ -6,12 +6,30 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "test": "node --experimental-strip-types --test tests/quote-engine.test.mjs tests/commercial.test.mjs",
+    "data:import": "node --experimental-strip-types scripts/import-quote-dataset.mjs",
+    "test:quote-engine:supabase": "node --env-file=.env.local --experimental-strip-types --test tests/quote-engine-supabase.test.mjs",
+    "test:commercial:supabase": "node --env-file=.env.local --experimental-strip-types scripts/test-commercial-flow.mjs",
+    "test:commercial:final": "node --env-file=.env.local --experimental-strip-types scripts/test-final-workflow.mjs",
+    "test:proposal:anon": "node --env-file=.env.local scripts/test-public-proposal-anon.mjs",
+    "test:next:runtime": "node --env-file=.env.local scripts/test-next-runtime.mjs",
+    "test:next:navigation": "node --env-file=.env.local scripts/test-next-navigation.mjs",
+    "check:secrets": "node --env-file=.env.local scripts/check-client-secrets.mjs",
+    "auth:provision-test-users": "node --env-file=.env.local scripts/provision-test-users.mjs",
+    "test:auth:rls": "node --env-file=.env.local scripts/test-auth-rls.mjs"
   },
   "dependencies": {
+    "@hookform/resolvers": "^7.0.21",
+    "@supabase/ssr": "^0.12.7",
+    "@supabase/supabase-js": "^2.120.1",
+    "lucide-react": "^1.93.0",
     "next": "16.5.2",
     "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react-dom": "19.3.1",
+    "react-hook-form": "^7.93.0",
+    "sonner": "^2.0.8",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@tailwindcss/turbopack": "4.3.3",
